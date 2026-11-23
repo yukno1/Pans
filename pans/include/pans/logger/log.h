@@ -40,6 +40,7 @@ LogPrintf(Logger& logger, LogLevel::Level level, u32 line, std::string_view file
 
 }  // namespace pans::detail
 
+// 日志宏
 #define PANS_LOG_LEVEL(logger, level)                                                              \
     if (auto pans_log_logger = (logger); !pans_log_logger) {                                       \
     } else if (const auto pans_log_level = (level); !pans_log_logger->shouldLog(pans_log_level)) { \

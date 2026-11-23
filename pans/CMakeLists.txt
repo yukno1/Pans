@@ -13,6 +13,13 @@ target_include_directories(pans
 
 target_link_libraries(pans PUBLIC pans_options) # 继承所有编译/链接选项
 
+# system_utils.cpp 在非 Windows 平台使用 elfutils(libdwfl) 解析源码位置
+if(NOT WIN32)
+    find_library(LIBDW_LIBRARY dw REQUIRED)
+    find_library(LIBELF_LIBRARY elf REQUIRED)
+    target_link_libraries(pans PRIVATE ${LIBDW_LIBRARY} ${LIBELF_LIBRARY})
+endif()
+
 target_compile_options(pans PRIVATE
     # 主库需要更严格的警告
     $<$<OR:$<CXX_COMPILER_ID:GNU>, $<CXX_COMPILER_ID:CLANG>>:
