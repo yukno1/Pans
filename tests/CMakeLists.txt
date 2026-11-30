@@ -6,6 +6,7 @@ file(GLOB PANS_TEST_SOURCES CONFIGURE_DEPENDS
 # CONFIGURE_DEPENDS：如果依赖的文件改变会重新
 
 list(SORT PANS_TEST_SOURCES) # 排序
+redefine_file_macro("${PANS_TEST_SOURCES}")
 
 find_package(Threads REQUIRED) # 找到多线程库
 
