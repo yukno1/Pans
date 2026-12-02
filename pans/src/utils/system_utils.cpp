@@ -1,9 +1,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <cstdlib>
-#include <limits>
 #include <memory>
-#include <mutex>
 #include <sstream>
 #include <string_view>
 #include <vector>
@@ -19,8 +17,12 @@
 #include <dbghelp.h>
 #include <windows.h>
 
+#include <limits>
+#include <mutex>
+
 #else
 #include <cxxabi.h>
+// sudo apt update & sudo apt install libdw-dev
 #include <elfutils/libdwfl.h>
 #include <execinfo.h>
 #include <unistd.h>
@@ -55,6 +57,10 @@ class DbgHelpContext final {
 public:
     DbgHelpContext() : m_process(GetCurrentProcess())
     {
+        // SymGetOptions 读取当前的符号选项
+        // SYMOPT_DEFERRED_LOADS：延迟加载/惰性加载
+        // SYMOPT_LOAD_LINES：加载行号信息，把地址映射到源代码
+        // SYMOPT_UNDNAME：对c++符号进行反修饰
         SymSetOptions(SymGetOptions() | SYMOPT_DEFERRED_LOADS | SYMOPT_LOAD_LINES | SYMOPT_UNDNAME);
         m_initialized = SymInitialize(m_process, nullptr, TRUE) == TRUE;
     }
@@ -90,9 +96,11 @@ DbgHelpContext& GetDbgHelpContext()
     return context;
 }
 
+// frame：每层的函数地址
 void WriteWindowsFrame(std::ostringstream& stream, const DbgHelpContext& context, void* frame, bool is_return_address)
 {
     auto address = static_cast<DWORD64>(reinterpret_cast<std::uintptr_t>(frame));
+    // 通过调用栈回溯拿到的地址通常是调用指令的下一条指令的地址
     if (is_return_address && address > 0) {
         --address;
     }
@@ -187,7 +195,9 @@ private:
     std::unique_ptr<Dwfl, DwflDeleter> m_dwfl;
 };
 
-// 模块名(符号名+偏移)[地址]
+// 提取修饰过的c++名字，然后反修饰。
+//
+// backtrace从地址拿到的符号格式：模块名(符号名+偏移)[地址]
 std::string DemangleBacktraceSymbol(const char* symbol)
 {
     const std::string_view text(symbol == nullptr ? "" : symbol);
@@ -261,6 +271,7 @@ std::string GetBacktrace(int size, int skip, const std::string& prefix)
 
     std::ostringstream stream;
     const SourceLocationParser source_location_parser;
+    // 限制skip，可能是非法范围
     const int first_frame = std::clamp(skip, 0, frame_count);
     for (int i = first_frame; i < frame_count; ++i) {
         stream << prefix << "#" << i - first_frame << " " << DemangleBacktraceSymbol(symbols.get()[i]);

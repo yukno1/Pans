@@ -1,23 +1,23 @@
 #ifndef PANS_INCLUDE_PANS_MACROS_H
 #define PANS_INCLUDE_PANS_MACROS_H
 
-#include <cassert>  // c++标准
-#include <iostream>
+#include <pans/logger/log.h>
+#include <pans/utils/system_utils.h>
 
-#include "types.h"
+#include <cassert>
 
-#define PANS_ASSERT(x)                                                                                   \
-    if (!(x)) [[unlikely]] {                                                                             \
-        std::cerr << __FILE__ << ":" << __LINE__ << "ASSERT FAILED: " << #x << "\nStacktrace: to do \n"; \
-        assert(x);                                                                                       \
+#define PANS_ASSERT(x)                                                                                           \
+    if (!(x)) [[unlikely]] {                                                                                     \
+        PANS_LOG_FATAL(PANS_LOG_ROOT()) << "Assert failed: " << #x << "\nStacktrace:\n" << pans::GetBacktrace(); \
+        assert(x);                                                                                               \
     }
 
-// 宏2 在宏1的基础上，添加info参数，用于输出额外的信息
-#define PANS_ASSERT2(x, w)                                                               \
-    if (!(x)) [[unlikely]] {                                                             \
-        std::cerr << __FILE__ << ":" << __LINE__ << "ASSERT " << #x << " failed. [" << w \
-                  << "].\nStacktrace: to do \n";                                         \
-        assert(x);                                                                       \
+// 宏2，在宏1的基础上，增加了一个info参数，用于输出额外的信息
+#define PANS_ASSERT2(x, w)                                                                             \
+    if (!(x)) [[unlikely]] {                                                                           \
+        PANS_LOG_FATAL(PANS_LOG_ROOT()) << "Assert " << #x << " failed. [" << w << "].\nStacktrace:\n" \
+                                        << pans::GetBacktrace();                                       \
+        assert(x);                                                                                     \
     }
 
 #define ASSERT_RETVAL(x, val) \
@@ -66,29 +66,29 @@
         PANS_ASSERT2(x, info);    \
     } while (0)
 
-#define ASSERT_CONTINUE(x) \
-    if (x) [[likely]] {    \
-        PANS_ASSERT(x);    \
-        continue;          \
-    } else {               \
+#define ASSERT_CONTINUE(x)   \
+    if (!(x)) [[unlikely]] { \
+        PANS_ASSERT(x);      \
+        continue;            \
+    } else {                 \
     }
 
 #define ASSERT_CONTINUE2(x, info) \
-    if (x) [[likely]] {           \
+    if (!(x)) [[unlikely]] {      \
         PANS_ASSERT2(x, info);    \
         continue;                 \
     } else {                      \
     }
 
-#define ASSERT_BREAK(x) \
-    if (x) [[likely]] { \
-        PANS_ASSERT(x); \
-        break;          \
-    } else {            \
+#define ASSERT_BREAK(x)      \
+    if (!(x)) [[unlikely]] { \
+        PANS_ASSERT(x);      \
+        break;               \
+    } else {                 \
     }
 
 #define ASSERT_BREAK2(x, info) \
-    if (x) [[likely]] {        \
+    if (!(x)) [[unlikely]] {   \
         PANS_ASSERT2(x, info); \
         break;                 \
     } else {                   \

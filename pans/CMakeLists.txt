@@ -26,11 +26,11 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
 endif()
 
 # system_utils.cpp 在非 Windows 平台使用 elfutils(libdwfl) 解析源码位置
-if(NOT WIN32)
-    find_library(LIBDW_LIBRARY dw REQUIRED)
-    find_library(LIBELF_LIBRARY elf REQUIRED)
-    target_link_libraries(pans PRIVATE ${LIBDW_LIBRARY} ${LIBELF_LIBRARY})
-endif()
+# if(NOT WIN32)
+#     find_library(LIBDW_LIBRARY dw REQUIRED)
+#     find_library(LIBELF_LIBRARY elf REQUIRED)
+#     target_link_libraries(pans PRIVATE ${LIBDW_LIBRARY} ${LIBELF_LIBRARY})
+# endif()
 
 target_link_libraries(pans PUBLIC yaml-cpp::yaml-cpp)
 # target_link_libraries(pans PRIVATE Boost::context)

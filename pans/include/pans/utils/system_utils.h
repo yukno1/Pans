@@ -12,6 +12,7 @@ namespace pans {
 
 [[nodiscard]] PANS_API u64 GetFiberId() noexcept;
 
+// 函数堆栈前几层是系统函数，skip可自定义跳过
 [[nodiscard]] PANS_API std::string GetBacktrace(int size = 20, int skip = 1, const std::string& prefix = "");
 
 }  // namespace pans
